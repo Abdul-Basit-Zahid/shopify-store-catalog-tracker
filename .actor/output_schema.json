@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Shopify Store Catalog",
+  "properties": {
+    "products": {
+      "type": "string",
+      "title": "Catalog Products",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}
