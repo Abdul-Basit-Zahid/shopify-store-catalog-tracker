@@ -1,4 +1,4 @@
-import { describe, it } from 'node:test';
+import { describe, it, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanShopifyOrigin, normalizeShopifyProduct, fetchShopifyProducts } from '../src/shopify.js';
 
@@ -49,4 +49,13 @@ describe('Shopify Store Catalog Tracker Tests', () => {
     assert.ok(res.products[0].title);
     assert.ok(res.products[0].variants.length > 0);
   });
+});
+
+test('refuses private network addresses', async () => {
+  for (const url of ['http://127.0.0.1:9/x', 'http://[::ffff:127.0.0.1]/x', 'http://localtest.me/x']) {
+    const res = await fetchShopifyProducts(url);
+    assert.equal(res.success, false, url);
+    assert.match(res.error, /private network/, url);
+    assert.equal((res.products || []).length, 0);
+  }
 });

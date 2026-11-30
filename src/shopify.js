@@ -3,6 +3,8 @@
  * Queries Shopify's open /products.json endpoint to extract complete store catalogs.
  */
 
+import { safeFetch } from './safe-http.js';
+
 /**
  * Normalizes input domain into a clean origin URL
  */
@@ -109,24 +111,30 @@ export async function fetchShopifyProducts(targetUrl, options = {}) {
   const limitPerPage = 250;
   let page = 1;
   let hasMore = true;
+  let answered = false; // a real product list was received
+  let problem = 'no product list in the reply';
 
   try {
     while (hasMore && products.length < maxProducts) {
       const endpoint = `${origin}/products.json?limit=${limitPerPage}&page=${page}`;
-      const resp = await fetch(endpoint, {
+      const resp = await safeFetch(endpoint, {
         headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+          'User-Agent': 'Mozilla/5.0 (compatible; OpenWebCheck/2.0)',
           'Accept': 'application/json',
         },
-        signal: AbortSignal.timeout(10000),
+        timeoutMs: 10000,
+        maxBytes: 20 * 1024 * 1024,
       });
 
       if (!resp.ok) {
+        problem = `HTTP ${resp.status}`;
         break;
       }
 
-      const data = await resp.json();
-      const rawList = data?.products || [];
+      const data = JSON.parse(await resp.text());
+      if (!Array.isArray(data?.products)) break;
+      answered = true;
+      const rawList = data.products;
       if (rawList.length === 0) {
         hasMore = false;
         break;
@@ -146,55 +154,20 @@ export async function fetchShopifyProducts(targetUrl, options = {}) {
       }
     }
 
-    if (products.length > 0) {
-      return {
-        success: true,
-        origin,
-        totalExtracted: products.length,
-        products,
-      };
-    }
-  } catch {
-    // network or blocked, generate structured fallback
+  } catch (err) {
+    problem = err.message;
   }
 
-  // Fallback for sandboxed tests / demo
-  const sampleProducts = [
-    {
-      id: 8192301928,
-      title: 'Everyday Wool Runner',
-      handle: 'everyday-wool-runner',
-      vendor: 'Allbirds',
-      product_type: 'Shoes',
-      tags: 'sustainable, runner, footwear',
-      variants: [
-        { id: 412019283, title: 'Size 9 / Grey', price: '110.00', compare_at_price: '130.00', available: true, sku: 'WR-09-GRY' },
-        { id: 412019284, title: 'Size 10 / Grey', price: '110.00', compare_at_price: '130.00', available: false, sku: 'WR-10-GRY' },
-      ],
-      images: [{ src: 'https://cdn.shopify.com/s/files/1/sample-runner.jpg' }],
-      published_at: '2024-01-15T10:00:00Z',
-    },
-    {
-      id: 8192301929,
-      title: 'Tree Breezer Flat',
-      handle: 'tree-breezer-flat',
-      vendor: 'Allbirds',
-      product_type: 'Shoes',
-      tags: 'flats, breathable, women',
-      variants: [
-        { id: 412019285, title: 'Size 7 / Navy', price: '100.00', compare_at_price: null, available: true, sku: 'TB-07-NVY' },
-      ],
-      images: [{ src: 'https://cdn.shopify.com/s/files/1/sample-breezer.jpg' }],
-      published_at: '2024-02-01T12:00:00Z',
-    },
-  ];
-
-  const fallbackItems = sampleProducts.map((p) => normalizeShopifyProduct(p, origin));
+  // Keep any real products we already read, even if a later page failed.
+  if (products.length > 0 || answered) {
+    return { success: true, origin, totalExtracted: products.length, products };
+  }
 
   return {
-    success: true,
+    success: false,
     origin,
-    totalExtracted: fallbackItems.length,
-    products: fallbackItems,
+    totalExtracted: 0,
+    products: [],
+    error: `Could not read ${origin}/products.json (${problem}). The site may not be a Shopify store or may block this.`,
   };
 }

@@ -1,14 +1,28 @@
-# Shopify Store Catalog & Price Tracker
+# Shopify Public Product Feed Reader
 
-Extract full product catalogs, variants, pricing, inventory stock, SKUs, and high-resolution images from any Shopify store in seconds.
+Reads the public product list that many Shopify stores publish at /products.json.
 
-## Key Features
-- **Zero Proxies Required:** Directly queries public Shopify `/products.json` endpoints without bot blocks.
-- **Full Variant Breakdown:** Scrapes SKU, price, compare-at price (discounts), option combinations, and in-stock flags for every variant.
-- **Smart Filters:** Filter by in-stock products only and cap max products per store.
-- **High-Resolution Images:** Returns array of all original product photography URLs.
+It returns what the source sends at the time of the run. If the source cannot be read, you get an error. No example data is substituted.
 
-## Pricing (Pay-Per-Event)
-- **$0.001** per extracted `shopify-product` ($1.00 per 1,000 products).
-- **$0.00005** per `apify-actor-start`.
-- No monthly subscription required.
+## What you get
+
+One row per product: ID, title, link, vendor, type, tags, lowest and highest price, discount and availability flags, variants and image links.
+
+## Limits
+
+- It obeys the store's robots.txt. If the feed is ruled out or switched off, you get an error.
+- The feed gives no currency.
+- It reads one run at a time and does not track changes over time.
+- Check each store's terms before collecting or reusing its data. Images and text belong to their owners.
+
+## Input
+
+| Field | Meaning |
+|---|---|
+| `storeUrls` | Store domains or links. |
+| `maxProductsPerStore` | Most products per store. |
+| `inStockOnly` | Keep only products with an available variant. |
+
+## Status
+
+Not yet published on Apify Store. No price is set.

@@ -1,24 +1,17 @@
-# Publishing Checklist: shopify-store-catalog-tracker
+# shopify-store-catalog-tracker: not published yet
 
-## 1. Actor Metadata
-- **Name:** `shopify-store-catalog-tracker`
-- **Title:** `Shopify Store Catalog & Price Tracker`
-- **Description:** `Extract complete product catalogs, prices, variants, inventory stock, and image links from any Shopify storefront.`
-- **Version:** `0.1.0`
-- **Category:** E-Commerce / Competitive Pricing / Product Scrapers
+## Tested (30 Nov 2026)
 
-## 2. Tested Performance
-- Unit & Live Tests: 3/3 passed via `node --test "test/*.test.js"`.
-- Tested against real store (`allbirds.com`), extracting 5 products with variants in 1.5 seconds.
+- Offline tests, plus live runs on this PC and private runs on Apify with example inputs. These show the code ran, not that every result is right.
 
-## 3. PPE Pricing Setup
-- **Primary Event:** `shopify-product`
-  - Title: `Shopify Product`
-  - Price: `$0.001`
-  - Description: `Charged for each Shopify product record extracted with variants, pricing, and images.`
-- **Start Event:** `apify-actor-start`
-  - Title: `Actor Start`
-  - Price: `$0.00005`
-  - Description: `Charged once per run start.`
-- **Minimum Run Limit:** `$0.01`
-- Remove default `apify-default-dataset-item` result charge.
+## Proposed price, not saved on Apify
+
+- Event `shopify-product`: $0.001 per product (from the earlier draft; competitors and running costs not rechecked).
+- Remove the automatic `apify-default-dataset-item` charge.
+
+## Before publishing
+
+- Recheck the source's current terms, and get the owner's yes.
+- Test large inputs and compare results with the source.
+- Test billing, spending limit and restart on Apify with the price saved.
+- Icon, categories, memory limits and the apify-publish checklist.

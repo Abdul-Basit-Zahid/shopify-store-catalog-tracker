@@ -1,15 +1,15 @@
 {
-  "actorSpecification": 1,
-  "name": "shopify-store-catalog-tracker",
-  "title": "Shopify Store Catalog & Price Tracker",
-  "description": "Extracts complete product catalogs, prices, variants, inventory availability, and image links from any Shopify storefront in seconds.",
-  "version": "0.1",
-  "meta": {
-    "templateId": "project_empty"
-  },
-  "dockerfile": "../Dockerfile",
-  "input": "./input_schema.json",
-  "minMemoryMbytes": 256,
-  "maxMemoryMbytes": 2048,
-  "output": "./output_schema.json"
+    "actorSpecification": 1,
+    "name": "shopify-store-catalog-tracker",
+    "title": "Shopify Public Product Feed Reader",
+    "description": "Reads the public product list that many Shopify stores publish at /products.json.",
+    "version": "0.1",
+    "meta": {
+        "templateId": "project_empty"
+    },
+    "dockerfile": "../Dockerfile",
+    "input": "./input_schema.json",
+    "minMemoryMbytes": 256,
+    "maxMemoryMbytes": 2048,
+    "output": "./output_schema.json"
 }

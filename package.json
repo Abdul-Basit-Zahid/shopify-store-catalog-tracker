@@ -1,7 +1,7 @@
 {
   "name": "shopify-store-catalog-tracker",
   "version": "0.1.0",
-  "description": "Extracts products, variants, prices, inventory availability, and image links from any Shopify store.",
+  "description": "Reads the public product list that many Shopify stores publish at /products.json.",
   "type": "module",
   "main": "src/main.js",
   "engines": {

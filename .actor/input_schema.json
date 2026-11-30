@@ -1,31 +1,39 @@
 {
-  "title": "Shopify Store Catalog Tracker Input",
-  "type": "object",
-  "schemaVersion": 1,
-  "properties": {
-    "storeUrls": {
-      "title": "Shopify Store URLs or Domains",
-      "type": "array",
-      "description": "URLs or domains of Shopify stores (e.g. 'https://allbirds.com', 'gymshark.com', or 'your-store.myshopify.com').",
-      "editor": "json",
-      "default": ["https://allbirds.com"],
-      "prefill": ["https://allbirds.com", "https://gymshark.com"]
+    "title": "Shopify Store Catalog Tracker Input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "storeUrls": {
+            "title": "Shopify Store URLs or Domains",
+            "type": "array",
+            "description": "URLs or domains of Shopify stores (e.g. 'https://allbirds.com', 'gymshark.com', or 'your-store.myshopify.com').",
+            "editor": "json",
+            "default": [
+                "https://allbirds.com"
+            ],
+            "prefill": [
+                "https://allbirds.com",
+                "https://gymshark.com"
+            ]
+        },
+        "maxProductsPerStore": {
+            "title": "Max Products Per Store",
+            "type": "integer",
+            "description": "Maximum number of products to read per store.",
+            "editor": "number",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 5000
+        },
+        "inStockOnly": {
+            "title": "In-Stock Only Filter",
+            "type": "boolean",
+            "description": "If enabled, only extracts products with at least one available in-stock variant.",
+            "default": false
+        }
     },
-    "maxProductsPerStore": {
-      "title": "Max Products Per Store",
-      "type": "integer",
-      "description": "Maximum number of products to scrape per store.",
-      "editor": "number",
-      "default": 100,
-      "minimum": 1,
-      "maximum": 5000
-    },
-    "inStockOnly": {
-      "title": "In-Stock Only Filter",
-      "type": "boolean",
-      "description": "If enabled, only extracts products with at least one available in-stock variant.",
-      "default": false
-    }
-  },
-  "required": ["storeUrls"]
+    "required": [
+        "storeUrls"
+    ],
+    "description": "Reads the public product list that many Shopify stores publish at /products.json."
 }
