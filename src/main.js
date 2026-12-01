@@ -3,9 +3,12 @@
  * Apify Actor Main Entrypoint
  */
 import { Actor } from 'apify';
+import { savedKeys, saveRows } from './billing.js';
 import { fetchShopifyProducts, cleanShopifyOrigin } from './shopify.js';
 
 await Actor.init();
+
+const productKey = (product) => JSON.stringify([product.productUrl, product.id]);
 
 try {
   const input = (await Actor.getInput()) || {};
@@ -32,6 +35,9 @@ try {
   const processedStores = new Set((await kvStore.getValue(stateKey)) || []);
 
   let totalProductsPushed = 0;
+  const saved = await savedKeys(productKey);
+  if (saved.size) console.log(`Resuming: ${saved.size} product(s) are already saved and will not be charged again.`);
+  let stoppedByLimit = false;
 
   const failures = [];
 
@@ -57,26 +63,17 @@ try {
     if (result.success && result.products.length > 0) {
       console.log(`✓ Retrieved ${result.products.length} products from ${storeOrigin}.`);
 
-      for (const product of result.products) {
-        // Spending limit guard
-        try {
-          const chargingManager = Actor.getChargingManager();
-          if (chargingManager && typeof chargingManager.calculateMaxEventChargeCountWithinLimit === 'function') {
-            const canCharge = chargingManager.calculateMaxEventChargeCountWithinLimit('shopify-product');
-            if (canCharge < 1) {
-              console.warn('Reached maximum spending limit. Stopping further processing.');
-              break;
-            }
-          }
-        } catch {
-          // Local runs
-        }
-
-        await Actor.pushData(product, 'shopify-product');
-        totalProductsPushed++;
-      }
+      const outcome = await saveRows(result.products, { event: 'shopify-product', keyOf: productKey, saved });
+      totalProductsPushed += outcome.added;
+      stoppedByLimit = outcome.stopped;
     } else {
       console.log(`No products found on ${storeOrigin}.`);
+    }
+
+    if (stoppedByLimit) {
+      // Not marked as done, so a resurrected run with a higher limit finishes it.
+      console.warn('Reached your maximum cost. Stopping here.');
+      break;
     }
 
     processedStores.add(storeOrigin);
@@ -84,7 +81,7 @@ try {
   }
 
   // Nothing real was retrieved: end as failed so nobody mistakes it for success.
-  if (totalProductsPushed === 0 && failures.length > 0) {
+  if (saved.size === 0 && !stoppedByLimit && failures.length > 0) {
     await Actor.fail(`Nothing could be extracted. ${failures[0]}`);
   }
 
