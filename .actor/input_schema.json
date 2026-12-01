@@ -6,8 +6,8 @@
         "storeUrls": {
             "title": "Shopify Store URLs or Domains",
             "type": "array",
-            "description": "URLs or domains of Shopify stores (e.g. 'https://allbirds.com', 'gymshark.com', or 'your-store.myshopify.com').",
-            "editor": "json",
+            "description": "Store addresses or domains, one per line",
+            "editor": "stringList",
             "default": [
                 "https://allbirds.com"
             ],
@@ -19,7 +19,7 @@
         "maxProductsPerStore": {
             "title": "Max Products Per Store",
             "type": "integer",
-            "description": "Maximum number of products to read per store.",
+            "description": "Most products per store (default 100, up to 5,000)",
             "editor": "number",
             "default": 100,
             "minimum": 1,
@@ -28,7 +28,7 @@
         "inStockOnly": {
             "title": "In-Stock Only Filter",
             "type": "boolean",
-            "description": "If enabled, only extracts products with at least one available in-stock variant.",
+            "description": "Keep only products with an available variant",
             "default": false
         }
     },

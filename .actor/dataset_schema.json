@@ -1,0 +1,70 @@
+{
+    "actorSpecification": 1,
+    "fields": {},
+    "views": {
+        "overview": {
+            "title": "Products",
+            "transformation": {
+                "fields": [
+                    "title",
+                    "productUrl",
+                    "vendor",
+                    "productType",
+                    "minPrice",
+                    "maxPrice",
+                    "hasDiscount",
+                    "isAvailable",
+                    "variantCount",
+                    "featuredImage",
+                    "updatedAt"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "title": {
+                        "label": "Product"
+                    },
+                    "productUrl": {
+                        "label": "Link",
+                        "format": "link"
+                    },
+                    "vendor": {
+                        "label": "Vendor"
+                    },
+                    "productType": {
+                        "label": "Type"
+                    },
+                    "minPrice": {
+                        "label": "Lowest price",
+                        "format": "number"
+                    },
+                    "maxPrice": {
+                        "label": "Highest price",
+                        "format": "number"
+                    },
+                    "hasDiscount": {
+                        "label": "Shows a discount",
+                        "format": "boolean"
+                    },
+                    "isAvailable": {
+                        "label": "Available",
+                        "format": "boolean"
+                    },
+                    "variantCount": {
+                        "label": "Variants",
+                        "format": "number"
+                    },
+                    "featuredImage": {
+                        "label": "Image",
+                        "format": "link"
+                    },
+                    "updatedAt": {
+                        "label": "Updated",
+                        "format": "date"
+                    }
+                }
+            }
+        }
+    }
+}
